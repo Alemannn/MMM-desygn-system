@@ -201,20 +201,23 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;background:var(--co
 @keyframes easeRun{to{left:calc(100% - 18px)}}
 /* --- контраст --- */
 .ct{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-.ct-card{border:1px solid var(--color-line);background:var(--color-bg-raised);padding:22px}
-.ct-pickers{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:14px;align-items:end}
-.ct-swap{margin-bottom:44px;justify-self:center}
-.ct-well{flex:1;min-width:150px;display:flex;flex-direction:column;gap:6px}
+.ct-card{border:1px solid var(--color-line);background:var(--color-bg-raised);padding:20px;overflow:hidden;min-width:0}
+/* компактные пикеры: кнопка swap поверх колонок, а не отдельной ячейкой сетки */
+.ct-pickers{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:end}
+.ct-swap{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;width:32px;height:32px;min-width:32px;min-height:32px;border-radius:var(--radius-full,999px);background:var(--color-bg-raised);border:1px solid var(--color-line-strong,var(--color-line));font-size:14px;line-height:1;padding:0;box-shadow:var(--shadow-sm,0 2px 8px rgba(0,0,0,.35))}
+.ct-swap:hover{transform:translate(-50%,-50%) rotate(180deg)}
+.ct-well{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .ct-well-row{display:flex;gap:8px}
-input[type="color"]{width:48px;height:44px;padding:3px;border:1px solid var(--color-line);background:var(--color-bg-base);cursor:pointer;flex:none}
+input[type="color"]{width:40px;height:36px;padding:3px;border:1px solid var(--color-line);background:var(--color-bg-base);cursor:pointer;flex:none}
 input[type="color"]::-webkit-color-swatch-wrapper{padding:2px}
 input[type="color"]::-webkit-color-swatch{border:none;border-radius:2px}
-.ct-hex{flex:1;height:44px;padding:0 12px;font:600 13px var(--font-mono);background:var(--color-bg-base);border:1px solid var(--color-line);color:var(--color-text-primary);text-transform:uppercase}
+.ct-hex{flex:1;min-width:0;height:36px;padding:0 10px;font:600 12px var(--font-mono);background:var(--color-bg-base);border:1px solid var(--color-line);color:var(--color-text-primary);text-transform:uppercase}
 .ct-hex:focus{outline:none;border-color:var(--color-primary-500)}
-.ct-ratio{font:700 clamp(48px,6vw,72px)/1 var(--font-display);color:var(--color-primary-ink);margin:20px 0 4px;font-variant-numeric:tabular-nums}
-.ct-ratio small{font-size:20px;color:var(--color-text-muted)}
-.ct-verdicts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
-.verdict{border:1px solid var(--color-line);padding:10px 12px;font-size:12px}
+select.ct-hex{text-transform:none}
+.ct-ratio{font:700 clamp(40px,5vw,64px)/1 var(--font-display);color:var(--color-primary-ink);margin:18px 0 4px;font-variant-numeric:tabular-nums}
+.ct-ratio small{font-size:18px;color:var(--color-text-muted)}
+.ct-verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:14px 0}
+.verdict{border:1px solid var(--color-line);padding:8px 10px;font-size:12px;min-width:0;overflow-wrap:anywhere}
 .verdict b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--color-text-muted);margin-bottom:4px}
 .verdict.pass{border-left:3px solid var(--color-success)}.verdict.pass span{color:var(--color-success);font-weight:700}
 .verdict.fail{border-left:3px solid var(--color-danger)}.verdict.fail span{color:var(--color-danger);font-weight:700}
@@ -269,8 +272,9 @@ input[type="color"]::-webkit-color-swatch{border:none;border-radius:2px}
 .ct{grid-template-columns:1fr}
 }
 @media (max-width:600px){
-.ct-pickers{grid-template-columns:1fr}
-.ct-swap{margin:4px auto 0}
+.ct-pickers{grid-template-columns:1fr;gap:26px}
+.ct-swap{top:auto;bottom:calc(50% - 13px);left:50%;transform:translate(-50%,50%) rotate(90deg)}
+.ct-swap:hover{transform:translate(-50%,50%) rotate(270deg)}
 }
 .kpi-row{grid-template-columns:repeat(2,1fr)}
 .atomic{grid-template-columns:1fr}
@@ -1552,16 +1556,16 @@ function pageContrast(){
  <div class="ct" style="margin-top:26px">
   <div class="ct-card">
    <div class="ct-pickers">
-    <div class="ct-well"><span class="ctl-l">Текст</span><div class="ct-well-row"><input type="color" id="ctFg" value="${CT.fg}" aria-label="Цвет текста"><input type="text" class="ct-hex" id="ctFgHex" value="${CT.fg}" maxlength="7" aria-label="HEX текста"></div><select class="ct-hex" id="ctFgTok" style="height:38px;text-transform:none" aria-label="Токен текста">${opts(CT.fg)}</select></div>
+    <div class="ct-well"><span class="ctl-l">Текст</span><div class="ct-well-row"><input type="color" id="ctFg" value="${CT.fg}" aria-label="Цвет текста"><input type="text" class="ct-hex" id="ctFgHex" value="${CT.fg}" maxlength="7" aria-label="HEX текста"></div><select class="ct-hex" id="ctFgTok" aria-label="Токен текста">${opts(CT.fg)}</select></div>
     <button class="icon-btn ct-swap" data-action="ct-swap" title="Поменять местами" aria-label="Поменять цвета местами">⇄</button>
-    <div class="ct-well"><span class="ctl-l">Фон</span><div class="ct-well-row"><input type="color" id="ctBg" value="${CT.bg}" aria-label="Цвет фона"><input type="text" class="ct-hex" id="ctBgHex" value="${CT.bg}" maxlength="7" aria-label="HEX фона"></div><select class="ct-hex" id="ctBgTok" style="height:38px;text-transform:none" aria-label="Токен фона">${opts(CT.bg)}</select></div>
+    <div class="ct-well"><span class="ctl-l">Фон</span><div class="ct-well-row"><input type="color" id="ctBg" value="${CT.bg}" aria-label="Цвет фона"><input type="text" class="ct-hex" id="ctBgHex" value="${CT.bg}" maxlength="7" aria-label="HEX фона"></div><select class="ct-hex" id="ctBgTok" aria-label="Токен фона">${opts(CT.bg)}</select></div>
    </div>
    <div class="ct-ratio" id="ctRatio" aria-live="polite">7.87<small> :1</small></div>
    <div class="ct-verdicts" id="ctVerdicts"></div>
    <div class="ct-preview" id="ctPreview"><p>Съешь же ещё этих мягких французских булок — 14px, обычный текст интерфейса.</p><h3>Запросить КП — 24px bold</h3></div>
   </div>
   <div>
-   <div class="tbl-wrap"><table class="tbl" style="min-width:420px"><thead><tr><th>Пара токенов (${THEME()==='dark'?'Dark':'Light'})</th><th>Ratio</th><th>Вердикт</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Пара токенов (${THEME()==='dark'?'Dark':'Light'})</th><th>Ratio</th><th>Вердикт</th></tr></thead><tbody>${rows}</tbody></table></div>
    <div class="note" style="margin-top:14px"><b>Зачем primary-ink.</b> Фирменное золото #C5A059 на светлой бумаге даёт лишь 2.4:1 — поэтому для текстовых ролей в Light-теме токен переключается на #8A6D2F (4.7:1). Заливки при этом остаются фирменными. Кликните строку таблицы, чтобы загрузить пару в чекер.</div>
   </div>
  </div>`;
